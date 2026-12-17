@@ -49,6 +49,24 @@
   .clock i{width:7px;height:7px;border-radius:50%;background:var(--accent3);box-shadow:0 0 0 0 rgba(126,232,199,.5);animation:pulse 2.4s infinite}
   @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(126,232,199,0)}100%{box-shadow:0 0 0 0 rgba(126,232,199,0)}}
 
+  /* top nav with dropdowns */
+  nav.main{display:flex;align-items:center;gap:4px}
+  nav.main>a,nav.main .drop>button{font:inherit;font-size:14.5px;font-weight:600;color:var(--muted);text-decoration:none;background:none;border:0;cursor:pointer;padding:9px 14px;border-radius:999px;transition:color .18s ease,background .18s ease;display:inline-flex;align-items:center;gap:6px}
+  nav.main>a:hover,nav.main .drop>button:hover,nav.main .drop.open>button{color:var(--ink);background:var(--card)}
+  nav.main .chev{font-size:10px;opacity:.7;transition:transform .2s ease}
+  nav.main .drop{position:relative}
+  nav.main .drop.open .chev{transform:rotate(180deg)}
+  nav.main .menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,6px);min-width:218px;padding:8px;border:1px solid var(--line);border-radius:18px;background:rgba(16,16,23,.92);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:40}
+  nav.main .drop.open .menu{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  @media (hover:hover) and (min-width:761px){
+    nav.main .drop:hover .menu{opacity:1;visibility:visible;transform:translate(-50%,0)}
+    nav.main .drop:hover .chev{transform:rotate(180deg)}
+  }
+  nav.main .menu a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink);font-size:14.5px;font-weight:600;transition:background .15s ease}
+  nav.main .menu a:hover{background:rgba(255,255,255,.07)}
+  nav.main .menu a small{color:var(--muted);font-size:12.5px;font-weight:400}
+  nav.main .menu a .ext{color:var(--accent);font-size:11px;margin-left:4px}
+
   .hero{padding:clamp(56px,11vh,120px) 0 clamp(40px,7vh,72px);text-align:center}
   .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);backdrop-filter:blur(8px);font-size:13px;color:var(--muted);letter-spacing:.06em}
   .eyebrow b{color:var(--accent);font-weight:600}
@@ -92,7 +110,9 @@
   @media (max-width:760px){
     .cards{grid-template-columns:1fr}
     .clock{display:none}
-    header{justify-content:center}
+    header{flex-wrap:wrap;justify-content:center;row-gap:14px}
+    nav.main{order:3;width:100%;justify-content:center;flex-wrap:wrap}
+    nav.main .menu{min-width:200px}
     .hero{padding-top:48px}
     footer{justify-content:center;text-align:center}
   }
@@ -109,6 +129,30 @@
 <div class="wrap">
   <header class="reveal">
     <a class="logo" href="/"><span class="dot">y</span><span>hello<em>yay</em>.net</span></a>
+    <nav class="main" aria-label="主导航">
+      <a href="/">首页</a>
+      <div class="drop">
+        <button type="button" aria-haspopup="true" aria-expanded="false">关于<span class="chev">▾</span></button>
+        <div class="menu" role="menu">
+          <a href="#about" role="menuitem">这是什么站<small>hello + yay 的来历</small></a>
+          <a href="https://luanjialin.com" target="_blank" rel="noopener" role="menuitem">主站<span class="ext">↗</span><small>luanjialin.com</small></a>
+        </div>
+      </div>
+      <div class="drop">
+        <button type="button" aria-haspopup="true" aria-expanded="false">小站<span class="chev">▾</span></button>
+        <div class="menu" role="menu">
+          <a href="https://lin.wwxx.uk" target="_blank" rel="noopener" role="menuitem">lin<span class="ext">↗</span><small>lin.wwxx.uk · 照片与歌</small></a>
+          <a href="https://luckyou.cv" target="_blank" rel="noopener" role="menuitem">luckyou<span class="ext">↗</span><small>luckyou.cv · 水族箱</small></a>
+          <a href="https://luanjialin.com" target="_blank" rel="noopener" role="menuitem">luanjialin<span class="ext">↗</span><small>luanjialin.com · 主站</small></a>
+        </div>
+      </div>
+      <div class="drop">
+        <button type="button" aria-haspopup="true" aria-expanded="false">联系<span class="chev">▾</span></button>
+        <div class="menu" role="menu">
+          <a href="https://t.me/tomato_muse_bot" target="_blank" rel="noopener" role="menuitem">Telegram 小秘书<span class="ext">↗</span><small>@tomato_muse_bot · 留言找主人</small></a>
+        </div>
+      </div>
+    </nav>
     <div class="clock"><i></i><span id="clock">--:--:--</span></div>
   </header>
 
@@ -167,6 +211,34 @@
 
     var phrase = "hello <b>yay</b> &nbsp;·&nbsp; ";
     document.getElementById("track").innerHTML = phrase.repeat(12);
+
+    // dropdown menus: click to toggle (touch), hover on desktop via CSS
+    var drops = Array.prototype.slice.call(document.querySelectorAll("nav.main .drop"));
+    function closeDrops(except){
+      drops.forEach(function(d){
+        if (d !== except){
+          d.classList.remove("open");
+          d.querySelector("button").setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+    drops.forEach(function(d){
+      var btn = d.querySelector("button");
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var willOpen = !d.classList.contains("open");
+        closeDrops(d);
+        d.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      d.querySelectorAll(".menu a").forEach(function(a){
+        a.addEventListener("click", function(){ closeDrops(null); });
+      });
+    });
+    document.addEventListener("click", function(){ closeDrops(null); });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape") closeDrops(null);
+    });
 
     var count = 0, label = document.getElementById("yayCount");
     var colors = ["#ffd166", "#ff7a59", "#ff5d8f", "#7ee8c7", "#f5f2ea"];
